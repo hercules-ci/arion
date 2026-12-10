@@ -31,11 +31,17 @@ let
         type = types.str;
         default = "arion-${name}";
       };
+      waitForNetworkOnline = mkOption {
+        description = "Whether to wait for network-online.target before starting the Arion project's systemd service";
+        type = types.bool;
+        default = false;
+      };
     };
     config = {
       _systemd.services.${config.serviceName} = {
         wantedBy = [ "multi-user.target" ];
-        after = [ "sockets.target" ];
+        after = [ "sockets.target" ] ++ lib.optional config.waitForNetworkOnline "network-online.target";
+        wants = lib.optional config.waitForNetworkOnline "network-online.target";
 
         path = [
           cfg.package
